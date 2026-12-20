@@ -67,6 +67,7 @@ wsbench::client::curlTransports(const Settings& settings) {
   anch::rest::TransportConfig config;
   config.connectTimeout = settings.connectTimeout;
   config.timeout = settings.timeout;
+  config.proxy = ""; // no proxy, as Java client: curl does not read proxy environment variables at each request
   return [config]() -> std::unique_ptr<anch::rest::Transport> {
     return std::make_unique<anch::rest::CurlTransport>(config);
   };

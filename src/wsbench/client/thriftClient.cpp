@@ -27,9 +27,6 @@ namespace {
 
   constexpr const char* STATS_ENDPOINT = "/thrift/statistics";
 
-  /*! Compact protocol, as Java client and servers ( \c application/vnd.apache.thrift.compact content type) */
-  constexpr anch::codec::ThriftProtocol PROTOCOL = anch::codec::ThriftProtocol::COMPACT;
-
   th::Mapper::type
   mapper(std::string_view name) {
     if(name == "dozer") {
@@ -46,12 +43,11 @@ namespace {
 // ThriftConnection +
 ThriftConnection::ThriftConnection(const wsbench::client::ConnectionConfig& config):
   wsbench::client::HttpConnection(config),
-  _transport(std::make_shared<anch::rest::ThriftTransport>(client(), CUST_ENDPOINT, PROTOCOL)),
-  _customers(anch::codec::thriftProtocol(PROTOCOL, _transport)) {
+  _customers(anch::rest::thriftClientProtocol<PROTOCOL>(client(), CUST_ENDPOINT)) {
   // Nothing to do
 }
 
-th::CustomerServiceClient&
+th::CustomerServiceClientT<ThriftConnection::Protocol>&
 ThriftConnection::customers() noexcept {
   return _customers;
 }
@@ -177,8 +173,8 @@ ThriftClient::consolidateStats(const wsbench::client::SystemInfo& system, const 
   suite.__set_mapper(mapper(_options.mapper));
   // Gather test suite informations -
   wsbench::client::HttpConnection conn(wsbench::client::ConnectionConfig{_settings.baseUrl(), _transports});
-  auto transport = std::make_shared<anch::rest::ThriftTransport>(conn.client(), STATS_ENDPOINT, PROTOCOL);
-  th::StatsServiceClient stats(anch::codec::thriftProtocol(PROTOCOL, transport));
+  using StatsClient = th::StatsServiceClientT<ThriftConnection::Protocol>;
+  StatsClient stats(anch::rest::thriftClientProtocol<ThriftConnection::PROTOCOL>(conn.client(), STATS_ENDPOINT));
   stats.consolidate(suite);
   stats.purge();
 }

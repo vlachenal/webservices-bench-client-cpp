@@ -6,9 +6,8 @@
  */
 #pragma once
 
-#include <memory>
-
 #include "CustomerService.h"
+#include "codec/thrift.hpp"
 #include "rest/thriftTransport.hpp"
 #include "wsbench/client/testSuite.hpp"
 
@@ -17,17 +16,24 @@ namespace wsbench::client {
   /*!
    * \brief Thrift customer service client over HTTP ( \c /thrift/customer , compact protocol as Java client)
    *
+   * The client (code generated with \c templates option) is instantiated on the protocol that
+   * \c anch::rest::thriftClientProtocol creates on the HTTP transport: it calls the protocol, and the protocol calls
+   * the transport, without virtual call per value.
+   *
    * \author Vincent Lachenal
    */
   class ThriftConnection: public wsbench::client::HttpConnection {
+  public:
+    /*! Compact protocol, as Java client and servers ( \c application/vnd.apache.thrift.compact content type) */
+    static constexpr anch::codec::ThriftProtocol PROTOCOL = anch::codec::ThriftProtocol::COMPACT;
+
+    /*! Protocol instantiated on the HTTP transport */
+    using Protocol = anch::codec::ThriftConcreteProtocol<PROTOCOL, anch::rest::ThriftTransport>;
 
     // Attributes +
   private:
-    /*! Thrift HTTP transport */
-    std::shared_ptr<anch::rest::ThriftTransport> _transport;
-
     /*! Customer service client */
-    wsbench::thrift::CustomerServiceClient _customers;
+    wsbench::thrift::CustomerServiceClientT<Protocol> _customers;
     // Attributes -
 
     // Constructors +
@@ -47,7 +53,7 @@ namespace wsbench::client {
      *
      * \return the client
      */
-    wsbench::thrift::CustomerServiceClient& customers() noexcept;
+    wsbench::thrift::CustomerServiceClientT<Protocol>& customers() noexcept;
     // Accessors -
 
     // Methods +

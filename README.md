@@ -17,8 +17,17 @@ As the Java client, a test suite:
 
 Each step adds one call for each customer in a thread pool (`anch::ThreadPool`) of `NB_CALLS` threads which is
 started once every calls have been added. Each thread uses its own connection (`anch::ResourcePool` of `NB_CALLS`
-`anch::rest::Client` with a curl transport). Calls are timed with `std::chrono::steady_clock` nanoseconds, as Java
-`System.nanoTime()` and servers.
+`anch::rest::Client` with a curl transport, without proxy: curl does not read proxy environment variables at each
+request). Calls are timed with `std::chrono::steady_clock` nanoseconds, as Java `System.nanoTime()` and servers.
+
+Thrift code is generated with the `templates` option: the customer and statistics clients are instantiated on the
+protocol that `anch::rest::thriftClientProtocol` creates on the HTTP transport
+(`anch::codec::ThriftConcreteProtocol<COMPACT, anch::rest::ThriftTransport>`) and call it without virtual call per
+value.
+
+The client keeps the memory it frees, as the JVM heap of the Java client (glibc `mallopt` at startup: no heap
+trimming below 64 MiB, no `mmap` below 32 MiB): otherwise list calls give their large temporaries (vector of 1001
+customers up to 311 KB) back to the system and the next call faults their pages again.
 
 | Protocol                | Customer service                                             | Statistics service        |
 |-------------------------|--------------------------------------------------------------|---------------------------|
@@ -53,7 +62,9 @@ As the Java client, HTTP compression is only stored in the test suite.
 ## Build
 
 Prerequisites: GCC 13+ or Clang, CMake 3.25+, Thrift (compiler and library), Boost headers, Protobuf, libcurl and
-AnCH framework installed with REST client (curl, Thrift, Protocol Buffers) support:
+AnCH framework installed with REST client (curl, Thrift, Protocol Buffers) support. The version after 0.4.0
+(`master`, since [anch-framework#86](https://github.com/vlachenal/anch-framework/pull/86)) is required:
+`anch::rest::thriftClientProtocol` creates the Thrift protocol on the HTTP transport:
 
 ```sh
 # AnCH framework
