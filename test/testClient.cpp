@@ -257,10 +257,8 @@ namespace {
       for(const auto& [name, value] : request.getQueryParameters()) {
 	forward.addQueryParameter(name, value);
       }
-      for(const auto& [name, values] : request.getHeaders()) {
-	for(const std::string& value : values) {
-	  forward.getHeaders().add(name, value);
-	}
+      for(const auto& [name, value] : request.getHeaders()) {
+	forward.getHeaders().add(name, value);
       }
       if(request.hasBody()) {
 	std::istream& input = request.getBody();
