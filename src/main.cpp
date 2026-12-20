@@ -11,6 +11,10 @@
 #include <optional>
 #include <string>
 
+#ifdef __GLIBC__
+#include <malloc.h>
+#endif
+
 #include "cli/args.hpp"
 #include "cli/utils.hpp"
 #include "conf/configuration.hpp"
@@ -51,6 +55,13 @@ namespace {
 
 int
 main(int argc, char** argv) {
+#ifdef __GLIBC__
+  // Memory freed by a call is kept for the next ones, as in the JVM heap of the Java client: list calls allocate
+  // large temporaries (vector of 1001 customers growing up to 311 KB) that glibc would give back to the system (heap
+  // top trimmed, mmap blocks unmapped), the next call faulting their pages again
+  mallopt(M_MMAP_THRESHOLD, 32 * 1024 * 1024);
+  mallopt(M_TRIM_THRESHOLD, 64 * 1024 * 1024);
+#endif
   anch::cli::App application = {
     .name = "wsbench-client-cpp",
     .description = "webservices-bench C++ client: run a test suite against webservices-bench server",

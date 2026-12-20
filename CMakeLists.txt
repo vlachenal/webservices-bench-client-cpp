@@ -34,12 +34,14 @@ find_program(THRIFT_COMPILER thrift REQUIRED)
 set(GEN_DIR ${CMAKE_CURRENT_BINARY_DIR}/generated)
 file(MAKE_DIRECTORY ${GEN_DIR})
 
-# Thrift: thrift/customer.thrift (services processors are used by unit tests mock server)
+# Thrift: thrift/customer.thrift (services processors are used by unit tests mock server) ; templates option: clients
+# instantiated on the concrete protocol of anch-rest-thrift call it without virtual call per value
 set(THRIFT_SOURCES ${GEN_DIR}/customer_types.cpp ${GEN_DIR}/CustomerService.cpp ${GEN_DIR}/StatsService.cpp)
 add_custom_command(
   OUTPUT ${THRIFT_SOURCES}
   BYPRODUCTS ${GEN_DIR}/customer_types.h ${GEN_DIR}/CustomerService.h ${GEN_DIR}/StatsService.h
-  COMMAND ${THRIFT_COMPILER} --gen cpp:no_skeleton -out ${GEN_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/thrift/customer.thrift
+    ${GEN_DIR}/customer_types.tcc ${GEN_DIR}/CustomerService.tcc ${GEN_DIR}/StatsService.tcc
+  COMMAND ${THRIFT_COMPILER} --gen cpp:no_skeleton,templates -out ${GEN_DIR} ${CMAKE_CURRENT_SOURCE_DIR}/thrift/customer.thrift
   DEPENDS ${CMAKE_CURRENT_SOURCE_DIR}/thrift/customer.thrift
   COMMENT "Generate Thrift sources")
 
