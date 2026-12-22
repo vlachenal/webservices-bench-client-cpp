@@ -110,6 +110,18 @@ Options: `-p`, `--path` (client executable, default: next to the script then fro
 `-n`, `--nb-calls`, `-z`, `--compression`, `-c`, `--comment`, `-P`, `--protocols` (default:
 `rest,thrift,protobuf`), `-M`, `--mappers` (default: `manual,dozer,mapstruct`) and `-h`, `--help`.
 
+## Results
+
+The comparison with the Java implementation on PostgreSQL (throughput, call durations, CPU and memory of servers,
+clients and PostgreSQL) is published in webservices-bench:
+[results-java-vs-cpp.md](https://github.com/vlachenal/webservices-bench/blob/master/results-java-vs-cpp.md).
+
+On the desktop (AMD Ryzen 7 7800X3D), with AnCH after its performance work, from 1 to 64 simultaneous calls
+([details](https://github.com/vlachenal/webservices-bench/blob/master/results-java-vs-cpp-desktop-full.md)), this
+client uses 86 to 250 ms of CPU per 1000 calls, against 436 to 1 476 ms for the Java client, and up to 48 MB of
+memory, against 344 to 564 MB. With the C++ server, the stack handles 17 800 to 18 500 calls/s in REST from 16
+simultaneous calls, ×2.5 to ×2.6 the Java stack.
+
 ## License
 
 [WTFPL](COPYING).
